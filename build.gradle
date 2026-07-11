@@ -1,0 +1,48 @@
+plugins {
+  id 'java'
+}
+
+group = 'com.toolfinity.burp'
+version = '1.0.1'
+
+repositories {
+  mavenCentral()
+}
+
+dependencies {
+  compileOnly 'net.portswigger.burp.extensions:montoya-api:2026.4'
+}
+
+java {
+  toolchain {
+    languageVersion = JavaLanguageVersion.of(17)
+  }
+}
+
+tasks.withType(JavaCompile).configureEach {
+  options.encoding = 'UTF-8'
+  options.release = 17
+}
+
+tasks.jar {
+  archiveBaseName = 'QuickHeaderModifier'
+  archiveVersion = project.version
+  manifest {
+    attributes(
+      'Manifest-Version': '1.0',
+      'Implementation-Title': 'Quick Header Modifier',
+      'Implementation-Version': project.version,
+      'Implementation-Vendor': 'Toolfinity BD'
+    )
+  }
+}
+
+tasks.register('copyReleaseJar', Copy) {
+  dependsOn tasks.jar
+  from tasks.jar
+  into layout.projectDirectory.dir('dist')
+}
+
+tasks.build {
+  finalizedBy tasks.copyReleaseJar
+}
